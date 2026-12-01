@@ -2,37 +2,105 @@
 <html>
 <body>
 
-  <input type="text" id="espressione">
-  <button onclick="addOp('+')">+</button>
-  <button onclick="addOp('-')">-</button>
-  <button onclick="addOp('*')">*</button>
+  <input type="text" id="espressione" readonly>
+  <br><br>
+
+  <button onclick="addNum('7')">7</button>
+  <button onclick="addNum('8')">8</button>
+  <button onclick="addNum('9')">9</button>
   <button onclick="addOp('/')">/</button>
+  <button onclick="radice()">√</button>
+  <br>
+
+  <button onclick="addNum('4')">4</button>
+  <button onclick="addNum('5')">5</button>
+  <button onclick="addNum('6')">6</button>
+  <button onclick="addOp('*')">*</button>
+  <button onclick="potenza2()">x²</button>
+  <br>
+
+  <button onclick="addNum('1')">1</button>
+  <button onclick="addNum('2')">2</button>
+  <button onclick="addNum('3')">3</button>
+  <button onclick="addOp('-')">-</button>
+  <button onclick="cancella()">C</button>
+  <br>
+
+  <button onclick="addNum('0')">0</button>
+  <button onclick="addNum('.')">.</button>
   <button onclick="calcola()">=</button>
+  <button onclick="addOp('+')">+</button>
+
   <div id="risultato"></div>
 
   <script>
     let parsing = [];
 
+    function addNum(num) {
+      let input = document.getElementById("espressione");
+      if (num == "." && input.value.indexOf(".") != -1) {
+        return;
+      }
+      input.value = input.value + num;
+    }
+
     function addOp(op) {
       let input = document.getElementById("espressione");
-      if (input.value !== "") {
+      if (input.value != "") {
         parsing.push(Number(input.value));
         parsing.push(op);
         input.value = "";
       }
     }
 
+    function radice() {
+      let input = document.getElementById("espressione");
+      if (input.value != "") {
+        let val = Number(input.value);
+        if (val >= 0) {
+          input.value = Math.sqrt(val);
+        } else {
+          document.getElementById("risultato").innerHTML = "Errore";
+          input.value = "";
+        }
+      }
+    }
+
+    function potenza2() {
+      let input = document.getElementById("espressione");
+      if (input.value != "") {
+        let val = Number(input.value);
+        input.value = val * val;
+      }
+    }
+
+    function cancella() {
+      let input = document.getElementById("espressione");
+      input.value = "";
+      parsing = [];
+      document.getElementById("risultato").innerHTML = "";
+    }
+
     function calcola() {
       let input = document.getElementById("espressione");
-      if (input.value !== "") {
+      if (input.value != "") {
         parsing.push(Number(input.value));
         input.value = "";
       }
 
+      if (parsing.length == 0) {
+        return;
+      }
+
       let i = 0;
       while (i < parsing.length) {
-        if (parsing[i] === "*" || parsing[i] === "/") {
-          let res = parsing[i] === "*" ? parsing[i - 1] * parsing[i + 1] : parsing[i - 1] / parsing[i + 1];
+        if (parsing[i] == "*" || parsing[i] == "/") {
+          let res = 0;
+          if (parsing[i] == "*") {
+            res = parsing[i - 1] * parsing[i + 1];
+          } else {
+            res = parsing[i - 1] / parsing[i + 1];
+          }
           parsing.splice(i - 1, 3, res);
         } else {
           i++;
@@ -41,11 +109,16 @@
 
       let tot = parsing[0];
       for (let j = 1; j < parsing.length; j += 2) {
-        if (parsing[j] === "+") tot += parsing[j + 1];
-        if (parsing[j] === "-") tot -= parsing[j + 1];
+        if (parsing[j] == "+") {
+          tot = tot + parsing[j + 1];
+        }
+        if (parsing[j] == "-") {
+          tot = tot - parsing[j + 1];
+        }
       }
 
       document.getElementById("risultato").innerHTML = tot;
+      input.value = tot;
       parsing = [];
     }
   </script>

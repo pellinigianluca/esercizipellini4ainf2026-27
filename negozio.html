@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2. Negozio Online</title>
+</head>
+<body onload="mostraProdotti()">
+
+<div>
+    <div>
+        <a href="inserimento.html">1. Inserimento</a> | 
+        <a href="negozio.html">2. Negozio</a> | 
+        <a href="scontrino.html">3. Scontrino</a>
+    </div>
+
+    <h2>Prodotti Disponibili</h2>
+    <div id="listaProdotti"></div>
+
+    <hr>
+    <h3>Carrello Attuale: <span id="conteggioCarrello">0</span> articoli</h3>
+    <button onclick="vaiAlloScontrino()">Vai alla Cassa e Stampa Scontrino</button>
+</div>
+
+<script>
+    function mostraProdotti() {
+        let catalogo = localStorage.getItem("catalogo");
+        let contenitore = document.getElementById("listaProdotti");
+
+        if (catalogo === null || catalogo === "") {
+            contenitore.innerHTML = "<p>Nessun prodotto disponibile. Vai nella pagina 1 per inserirli.</p>";
+            return;
+        }
+
+        let arrayProdotti = catalogo.split(";");
+        let htmlGenerato = "";
+
+        for (let i = 0; i < arrayProdotti.length - 1; i++) {
+            let dettagli = arrayProdotti[i].split("|");
+            let nome = dettagli[0];
+            let prezzo = dettagli[1];
+
+            htmlGenerato += "<div>";
+            htmlGenerato += "<h3>" + nome + "</h3>";
+            htmlGenerato += "<p>Prezzo: <strong>" + prezzo + " €</strong></p>";
+            htmlGenerato += "<button onclick=\"aggiungiAlCarrello('" + nome + "', '" + prezzo + "')\">Aggiungi al Carrello</button>";
+            htmlGenerato += "<hr>";
+            htmlGenerato += "</div>";
+        }
+
+        contenitore.innerHTML = htmlGenerato;
+        aggiornaConteggio();
+    }
+
+    function aggiungiAlCarrello(nome, prezzo) {
+        let carrello = localStorage.getItem("carrello");
+        if (carrello === null) {
+            carrello = "";
+        }
+        
+        carrello = carrello + nome + "|" + prezzo + ";";
+        localStorage.setItem("carrello", carrello);
+        
+        aggiornaConteggio();
+        alert(nome + " aggiunto al carrello!");
+    }
+
+    function aggiornaConteggio() {
+        let carrello = localStorage.getItem("carrello");
+        if (carrello === null || carrello === "") {
+            document.getElementById("conteggioCarrello").innerText = "0";
+        } else {
+            let elementi = carrello.split(";");
+            document.getElementById("conteggioCarrello").innerText = elementi.length - 1;
+        }
+    }
+
+    function vaiAlloScontrino() {
+        window.location.href = "scontrino.html";
+    }
+</script>
+
+</body>
+</html>

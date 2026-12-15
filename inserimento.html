@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1. Inserimento Prodotti</title>
+</head>
+<body>
+
+<div>
+    <div>
+        <a href="inserimento.html">1. Inserimento</a> | 
+        <a href="negozio.html">2. Negozio</a> | 
+        <a href="scontrino.html">3. Scontrino</a>
+    </div>
+
+    <h2>Aggiungi un nuovo prodotto</h2>
+    
+    <label>Nome Prodotto:</label>
+    <input type="text" id="nomeProdotto" placeholder="Es. Tastiera Meccanica">
+    <br><br>
+    
+    <label>Prezzo (€):</label>
+    <input type="number" id="prezzoProdotto" placeholder="Es. 50" step="0.01">
+    <br><br>
+    
+    <button onclick="aggiungiProdotto()">Salva Prodotto</button>
+    <button onclick="svuotaCatalogo()">Svuota Tutto il Catalogo</button>
+    
+    <p id="messaggio"></p>
+</div>
+
+<script>
+    function aggiungiProdotto() {
+        let nome = document.getElementById("nomeProdotto").value;
+        let prezzo = document.getElementById("prezzoProdotto").value;
+
+        if (nome === "" || prezzo === "") {
+            alert("Inserisci sia il nome che il prezzo!");
+            return;
+        }
+
+        let catalogoAttuale = localStorage.getItem("catalogo");
+        if (catalogoAttuale === null) {
+            catalogoAttuale = "";
+        }
+
+        catalogoAttuale = catalogoAttuale + nome + "|" + prezzo + ";";
+
+        localStorage.setItem("catalogo", catalogoAttuale);
+
+        document.getElementById("nomeProdotto").value = "";
+        document.getElementById("prezzoProdotto").value = "";
+        document.getElementById("messaggio").innerText = "Prodotto '" + nome + "' aggiunto con successo!";
+    }
+
+    function svuotaCatalogo() {
+        localStorage.removeItem("catalogo");
+        document.getElementById("messaggio").innerText = "Catalogo svuotato!";
+    }
+</script>
+
+</body>
+</html>

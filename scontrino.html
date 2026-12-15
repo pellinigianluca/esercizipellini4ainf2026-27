@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3. Scontrino di Acquisto</title>
+    <script src="https://printjs-4de6.kxcdn.com/print.min.js"></script>
+</head>
+<body onload="generaScontrino()">
+
+<div>
+    <div>
+        <a href="inserimento.html">1. Inserimento</a> | 
+        <a href="negozio.html">2. Negozio</a> | 
+        <a href="scontrino.html">3. Scontrino</a>
+    </div>
+
+    <div id="areaScontrino">
+        <h2>RICEVUTA FISCALE</h2>
+        <p>Grazie per il tuo acquisto!</p>
+        <hr>
+        
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>Articolo</th>
+                    <th>Prezzo</th>
+                </tr>
+            </thead>
+            <tbody id="righeScontrino">
+            </tbody>
+        </table>
+
+        <p id="totaleScontrino"><strong>Totale: 0.00 €</strong></p>
+    </div>
+
+    <button onclick="stampaConPrintJS()">Stampa Scontrino</button>
+    <button onclick="nuovoAcquisto()">Svuota Carrello / Nuovo Acquisto</button>
+</div>
+
+<script>
+    function generaScontrino() {
+        let carrello = localStorage.getItem("carrello");
+        let tabella = document.getElementById("righeScontrino");
+        let totale = 0.0;
+
+        if (carrello === null || carrello === "") {
+            tabella.innerHTML = "<tr><td colspan='2'>Il carrello è vuoto.</td></tr>";
+            return;
+        }
+
+        let arrayAcquisti = carrello.split(";");
+        let htmlRighe = "";
+
+        for (let i = 0; i < arrayAcquisti.length - 1; i++) {
+            let dettagli = arrayAcquisti[i].split("|");
+            let nome = dettagli[0];
+            let prezzo = parseFloat(dettagli[1]); 
+
+            totale = totale + prezzo;
+
+            htmlRighe += "<tr>";
+            htmlRighe += "<td>" + nome + "</td>";
+            htmlRighe += "<td>" + prezzo.toFixed(2) + " €</td>";
+            htmlRighe += "</tr>";
+        }
+
+        tabella.innerHTML = htmlRighe;
+        document.getElementById("totaleScontrino").innerHTML = "<strong>Totale: " + totale.toFixed(2) + " €</strong>";
+    }
+
+    function stampaConPrintJS() {
+        printJS({
+            printable: 'areaScontrino',
+            type: 'html',
+            header: 'E-Commerce Java-Style'
+        });
+    }
+
+    function nuovoAcquisto() {
+        localStorage.removeItem("carrello");
+        location.reload();
+    }
+</script>
+
+</body>
+</html>

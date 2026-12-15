@@ -27,7 +27,12 @@
         let catalogo = localStorage.getItem("catalogo");
         let contenitore = document.getElementById("listaProdotti");
 
-        if (catalogo === null || catalogo === "") {
+        if (catalogo === null) {
+            catalogo = "Mouse Gaming|25.00;Tastiera Meccanica|60.00;Monitor 24 Pollici|150.00;";
+            localStorage.setItem("catalogo", catalogo);
+        }
+
+        if (catalogo === "") {
             contenitore.innerHTML = "<p>Nessun prodotto disponibile. Vai nella pagina 1 per inserirli.</p>";
             return;
         }

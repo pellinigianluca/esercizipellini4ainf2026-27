@@ -1,0 +1,36 @@
+body {
+    font-family: Arial, sans-serif;
+    max-width: 650px;
+    margin: 20px auto;
+    padding: 0 12px;
+    overflow-wrap: anywhere;
+}
+
+a, h2 {
+    color: #17488a;
+}
+
+a {
+    line-height: 2;
+}
+
+input, button {
+    padding: 7px;
+    margin: 4px 0;
+    font-size: 16px;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+button {
+    cursor: pointer;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+td, th {
+    padding: 6px;
+}

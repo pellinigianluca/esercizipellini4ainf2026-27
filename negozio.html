@@ -4,22 +4,31 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>2. Negozio Online</title>
+    <link rel="stylesheet" href="stile.css">
 </head>
-<body onload="mostraProdotti()">
+<body onpageshow="mostraProdotti()">
 
 <div>
     <div>
-        <a href="inserimento.html">1. Inserimento</a> | 
-        <a href="negozio.html">2. Negozio</a> | 
+        <a href="index.html">Home</a> |
+        <a href="inserimento.html">1. Inserimento</a> |
+        <a href="negozio.html">2. Negozio</a> |
         <a href="scontrino.html">3. Scontrino</a>
     </div>
 
     <h2>Prodotti Disponibili</h2>
     <div id="listaProdotti"></div>
 
-    <hr>
     <h3>Carrello Attuale: <span id="conteggioCarrello">0</span> articoli</h3>
-    <button onclick="vaiAlloScontrino()">Vai alla Cassa e Stampa Scontrino</button>
+    <h2>Dati cliente</h2>
+    Nome<br>
+    <input type="text" id="nome"><br>
+    Cognome<br>
+    <input type="text" id="cognome"><br>
+    Email<br>
+    <input type="email" id="email"><br><br>
+
+    <button onclick="vaiAlloScontrino()">Vai allo scontrino</button>
 </div>
 
 <script>
@@ -27,13 +36,9 @@
         let catalogo = localStorage.getItem("catalogo");
         let contenitore = document.getElementById("listaProdotti");
 
-        if (catalogo === null) {
-            catalogo = "Mouse Gaming|25.00;Tastiera Meccanica|60.00;Monitor 24 Pollici|150.00;";
-            localStorage.setItem("catalogo", catalogo);
-        }
-
-        if (catalogo === "") {
-            contenitore.innerHTML = "<p>Nessun prodotto disponibile. Vai nella pagina 1 per inserirli.</p>";
+        aggiornaConteggio();
+        if (catalogo === null || catalogo === "") {
+            contenitore.innerText = "Inserisci un prodotto nella prima pagina.";
             return;
         }
 
@@ -42,32 +47,27 @@
 
         for (let i = 0; i < arrayProdotti.length - 1; i++) {
             let dettagli = arrayProdotti[i].split("|");
-            let nome = dettagli[0];
-            let prezzo = dettagli[1];
+            let nome = dettagli[0].replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+            let prezzo = parseFloat(dettagli[1]);
 
-            htmlGenerato += "<div>";
-            htmlGenerato += "<h3>" + nome + "</h3>";
-            htmlGenerato += "<p>Prezzo: <strong>" + prezzo + " €</strong></p>";
-            htmlGenerato += "<button onclick=\"aggiungiAlCarrello('" + nome + "', '" + prezzo + "')\">Aggiungi al Carrello</button>";
-            htmlGenerato += "<hr>";
-            htmlGenerato += "</div>";
+            htmlGenerato += "<p>" + nome + " - " + prezzo.toFixed(2) + " €</p>";
+            htmlGenerato += "<button onclick='aggiungiAlCarrello(" + i + ")'>Aggiungi al carrello</button><hr>";
         }
 
         contenitore.innerHTML = htmlGenerato;
-        aggiornaConteggio();
     }
 
-    function aggiungiAlCarrello(nome, prezzo) {
+    function aggiungiAlCarrello(i) {
+        let prodotti = localStorage.getItem("catalogo").split(";");
         let carrello = localStorage.getItem("carrello");
         if (carrello === null) {
             carrello = "";
         }
-        
-        carrello = carrello + nome + "|" + prezzo + ";";
+
+        carrello = carrello + prodotti[i] + ";";
         localStorage.setItem("carrello", carrello);
-        
+
         aggiornaConteggio();
-        alert(nome + " aggiunto al carrello!");
     }
 
     function aggiornaConteggio() {
@@ -81,6 +81,31 @@
     }
 
     function vaiAlloScontrino() {
+        let carrello = localStorage.getItem("carrello");
+        if (carrello === null || carrello === "") {
+            alert("Aggiungi un prodotto al carrello!");
+            return;
+        }
+
+        let nome = document.getElementById("nome").value.trim();
+        let cognome = document.getElementById("cognome").value.trim();
+        let email = document.getElementById("email").value.trim();
+
+        let regNome = new RegExp("^[A-Za-zÀ-ÖØ-öø-ÿ]+([ '’-][A-Za-zÀ-ÖØ-öø-ÿ]+)*$");
+        let regEmail = new RegExp("^[a-zA-Z0-9._+-]+@[a-zA-Z0-9-]+([.][a-zA-Z0-9-]+)*[.][a-zA-Z]{2,}$");
+
+        if (!regNome.test(nome) || !regNome.test(cognome)) {
+            alert("Nome o cognome non valido!");
+            return;
+        }
+
+        if (!regEmail.test(email)) {
+            alert("Email non valida!");
+            return;
+        }
+
+        localStorage.setItem("cliente", nome + " " + cognome);
+        localStorage.setItem("emailCliente", email);
         window.location.href = "scontrino.html";
     }
 </script>
